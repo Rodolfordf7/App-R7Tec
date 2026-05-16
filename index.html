@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R7 Manutenção</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #0d2c54;
+            --secondary-blue: #1b497e;
+            --green-action: #1a6d3c;
+            --orange-warning: #e68a00;
+            --bg-light: #f4f7f9;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--primary-blue);
+            text-align: center;
+            font-size: 26px;
+            margin-bottom: 5px;
+        }
+
+        h3 {
+            color: var(--secondary-blue);
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            color: var(--secondary-blue);
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 12px;
+            font-size: 16px;
+            background-color: #fafafa;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary-blue);
+            background-color: #fff;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .photo-section {
+            border: 2px dashed #cbd5e0;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            background: #fdfdfd;
+        }
+
+        .btn-select {
+            background-color: #e2e8f0;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: var(--secondary-blue);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-select:hover {
+            background-color: #cbd5e0;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 15px;
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+            opacity: 0.85;
+        }
+
+        .btn-report { background-color: var(--primary-blue); grid-column: span 2; }
+        .btn-pdf { background-color: var(--green-action); }
+        .btn-print { background-color: #fff; color: #333; border: 1px solid #cbd5e0; }
+        .btn-clear { background-color: #fff; color: #cc0000; border: 1px solid #fecaca; grid-column: span 2; margin-top: 10px;}
+
+        .creator-tag {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 12px;
+            color: #888;
+            padding-bottom: 20px;
+        }
+
+        .preview-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #ddd;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-img-btn {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: rgba(220, 38, 38, 0.85);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .contador-imagens {
+            font-size: 13px;
+            color: var(--secondary-blue);
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        #relatorio-preview {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border: 1px solid #cbd5e0;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        #relatorio-preview h2 {
+            color: var(--primary-blue);
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 5px;
+            margin-top: 0;
+        }
+
+        .dados-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        @media(min-width: 400px) {
+            .dados-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .dados-grid .campo strong {
+            color: var(--secondary-blue);
+        }
+
+        .descricao-bloco {
+            margin-top: 15px;
+        }
+
+        .descricao-texto {
+            white-space: pre-wrap;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            line-height: 1.5;
+            margin-top: 5px;
+        }
+
+        #relatorio-preview .imagens-preview {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        #relatorio-preview .imagens-preview img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #relatorio-preview, #relatorio-preview * { visibility: visible; }
+            #relatorio-preview {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none;
+                border: none;
+                margin: 0;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="form-area">
+        <h1>🛠️ R7 Manutenção</h1>
+        <h3>Relatório Preventiva / Corretiva</h3>
+
+        <form id="maintenance-form">
+            <div class="input-group">
+                <label>👤 Cliente</label>
+                <input type="text" id="cliente" placeholder="Nome do Cliente">
+            </div>
+            <div class="input-group">
+                <label>⚙️ Equipamento</label>
+                <input type="text" id="equipamento" placeholder="Ex: Máquina de Solda">
+            </div>
+            <div class="input-group">
+                <label>🏷️ Código Interno</label>
+                <input type="text" id="codigo" placeholder="EQ-1234">
+            </div>
+            <div class="input-group">
+                <label>🔢 Nº Série</label>
+                <input type="text" id="serie" placeholder="SN987654">
+            </div>
+            <div class="input-group">
+                <label>🏭 Fabricante</label>
+                <input type="text" id="fabricante" placeholder="ESAB">
+            </div>
+            <div class="input-group">
+                <label>📍 Localização</label>
+                <input type="text" id="localizacao" placeholder="Oficina Central">
+            </div>
+            <div class="input-group">
+                <label>👨‍🔧 Técnico Responsável</label>
+                <input type="text" id="tecnico" placeholder="Nome do técnico">
+            </div>
+            <div class="input-group">
+                <label>🔧 Tipo de Manutenção</label>
+                <select id="tipo">
+                    <option value="Corretiva">Corretiva</option>
+                    <option value="Preventiva Mensal">Preventiva Mensal</option>
+                    <option value="Preventiva Trimestral">Preventiva Trimestral</option>
+                    <option value="Preventiva Anual">Preventiva Anual</option>
+                    <option value="Preditiva">Preditiva</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>📅 Data Início</label>
+                <input type="date" id="data-inicio">
+            </div>
+            <div class="input-group">
+                <label>📅 Data Fim</label>
+                <input type="date" id="data-fim">
+            </div>
+            <div class="input-group">
+                <label>📝 Descrição da Manutenção</label>
+                <textarea id="descricao" rows="6" placeholder="Descreva as atividades, condições..."></textarea>
+            </div>
+
+            <div class="photo-section">
+                <label style="color: var(--secondary-blue); font-weight: bold;">📸 Imagens da Ocorrência</label>
+                <p style="font-size: 12px; color: #666; margin-top: 4px;">PNG, JPG, WEBP... (selecione várias)</p>
+                <input type="file" id="file-input" hidden accept="image/*" multiple>
+                <button type="button" class="btn-select" onclick="document.getElementById('file-input').click()">+ Selecionar imagens</button>
+                <div class="contador-imagens" id="contador"></div>
+                <div class="preview-grid" id="preview-container"></div>
+            </div>
+
+            <div class="action-grid">
+                <button type="button" class="btn-report" onclick="gerarVisualizacaoRelatorio()">📄 Gerar Visualização</button>
+                <button type="button" class="btn-pdf" onclick="baixarPDF()">⬇️ Baixar PDF</button>
+                <button type="button" class="btn-print" onclick="window.print()">🖨️ Imprimir</button>
+                <button type="button" class="btn-clear" onclick="limparTudo()">🧹 Limpar tudo</button>
+            </div>
+        </form>
+        <div class="creator-tag">
+            Criado por: <strong>Rodolfo E Silva</strong>
+        </div>
+    </div>
+    <div id="relatorio-preview"></div>
+</div>
+
+<script>
+    let selectedFiles = [];
+    const fileInput = document.getElementById('file-input');
+    const previewContainer = document.getElementById('preview-container');
+    const contador = document.getElementById('contador');
+    const relatorioPreview = document.getElementById('relatorio-preview');
+
+    fileInput.onchange = function () {
+        const novosArquivos = Array.from(fileInput.files);
+        selectedFiles = selectedFiles.concat(novosArquivos);
+        atualizarPreviews();
+        fileInput.value = '';
+    };
+
+    function atualizarPreviews() {
+        previewContainer.innerHTML = '';
+        if (selectedFiles.length === 0) {
+            contador.textContent = '';
+            return;
+        }
+        contador.textContent = `${selectedFiles.length} imagem(ns) selecionada(s)`;
+        selectedFiles.forEach((file, index) => {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const div = document.createElement('div');
+                div.className = 'preview-item';
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-img-btn';
+                removeBtn.innerHTML = '✕';
+                removeBtn.onclick = function (event) {
+                    event.stopPropagation();
+                    removerImagem(index);
+                };
+                div.appendChild(img);
+                div.appendChild(removeBtn);
+                previewContainer.appendChild(div);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function removerImagem(index) {
+        selectedFiles.splice(index, 1);
+        atualizarPreviews();
+    }
+
+    function formatarData(dataString) {
+        if(!dataString) return '-';
+        const partes = dataString.split('-');
+        if(partes.length !== 3) return dataString;
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function gerarVisualizacaoRelatorio() {
+        const cliente = document.getElementById('cliente').value.trim();
+        if (!cliente) {
+            alert("Por favor, preencha ao menos o nome do cliente.");
+            return;
+        }
+        const dados = {
+            cliente,
+            equipamento: document.getElementById('equipamento').value,
+            codigo: document.getElementById('codigo').value,
+            serie: document.getElementById('serie').value,
+            fabricante: document.getElementById('fabricante').value,
+            localizacao: document.getElementById('localizacao').value,
+            tecnico: document.getElementById('tecnico').value,
+            tipo: document.getElementById('tipo').value,
+            dataInicio: formatarData(document.getElementById('data-inicio').value),
+            dataFim: formatarData(document.getElementById('data-fim').value),
+            descricao: document.getElementById('descricao').value,
+        };
+
+        let html = `
+            <h2>📋 Relatório de Manutenção</h2>
+            <div class="dados-grid">
+                <div class="campo"><strong>Cliente:</strong> ${dados.cliente}</div>
+                <div class="campo"><strong>Equipamento:</strong> ${dados.equipamento || '-'}</div>
+                <div class="campo"><strong>Código Interno:</strong> ${dados.codigo || '-'}</div>
+                <div class="campo"><strong>Nº Série:</strong> ${dados.serie || '-'}</div>
+                <div class="campo"><strong>Fabricante:</strong> ${dados.fabricante || '-'}</div>
+                <div class="campo"><strong>Localização:</strong> ${dados.localizacao || '-'}</div>
+                <div class="campo"><strong>Técnico Responsável:</strong> ${dados.tecnico || '-'}</div>
+                <div class="campo"><strong>Tipo:</strong> ${dados.tipo}</div>
+                <div class="campo"><strong>Data Início:</strong> ${dados.dataInicio}</div>
+                <div class="campo"><strong>Data Fim:</strong> ${dados.dataFim}</div>
+            </div>
+            <div class="descricao-bloco">
+                <strong>Descrição das Atividades:</strong>
+                <div class="descricao-texto">${dados.descricao || 'Nenhuma descrição fornecida.'}</div>
+            </div>
+        `;
+
+        if (selectedFiles.length > 0) {
+            html += `<h3>📸 Registro Fotográfico (${selectedFiles.length})</h3><div class="imagens-preview">`;
+            const previewImages = previewContainer.querySelectorAll('img');
+            previewImages.forEach(img => {
+                html += `<img src="${img.src}" alt="Imagem">`;
+            });
+            html += `</div>`;
+        } else {
+            html += `<p style="margin-top:15px;"><em>Nenhuma imagem anexada.</em></p>`;
+        }
+
+        relatorioPreview.innerHTML = html;
+        relatorioPreview.style.display = 'block';
+        relatorioPreview.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function lerArquivoComoDataURL(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function baixarPDF() {
+        const clienteValidacao = document.getElementById('cliente').value.trim();
+        if (!clienteValidacao) {
+            alert("Preencha o nome do cliente antes de exportar o PDF.");
+            return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        let yPos = 15;
+        const marginLeft = 15;
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const colWidth = (pageWidth - marginLeft * 2) / 2;
+
+        doc.setFontSize(16);
+        doc.setTextColor(13, 44, 84);
+        doc.text("Relatório de Manutenção - R7", marginLeft, yPos);
+        yPos += 8;
+        doc.setFontSize(10);
+        doc.setTextColor(100, 100, 100);
+        doc.text(`Emitido em: ${new Date().toLocaleDateString()}`, marginLeft, yPos);
+        yPos += 6;
+        doc.setDrawColor(13, 44, 84);
+        doc.line(marginLeft, yPos, pageWidth - marginLeft, yPos);
+        yPos += 10;
+
+        const dados = {
+            cliente: document.getElementById('cliente').value,
+            equipamento: document.getElementById('equipamento').value,
+            codigo: document.getElementById('codigo').value,
+            serie: document.getElementById('serie').value,
+            fabricante: document.getElementById('fabricante').value,
+            localizacao: document.getElementById('localizacao').value,
+            tecnico: document.getElementById('tecnico').value,
+            tipo: document.getElementById('tipo').value,
+            dataInicio: formatarData(document.getElementById('data-inicio').value),
+            dataFim: formatarData(document.getElementById('data-fim').value),
+            descricao: document.getElementById('descricao').value,
+        };
+
+        doc.setFontSize(11);
+        doc.setTextColor(50, 50, 50);
+        const leftX = marginLeft;
+        const rightX = marginLeft + colWidth;
+        let startY = yPos;
+
+        const camposEsquerda = [
+            `Cliente: ${dados.cliente || '-'}`,
+            `Código Interno: ${dados.codigo || '-'}`,
+            `Fabricante: ${dados.fabricante || '-'}`,
+            `Técnico Resp.: ${dados.tecnico || '-'}`,
+            `Data Início: ${dados.dataInicio}`
+        ];
+        const camposDireita = [
+            `Equipamento: ${dados.equipamento || '-'}`,
+            `Nº Série: ${dados.serie || '-'}`,
+            `Localização: ${dados.localizacao || '-'}`,
+            `Tipo: ${dados.tipo}`,
+            `Data Fim: ${dados.dataFim}`
+        ];
+
+        camposEsquerda.forEach(texto => {
+            doc.text(texto, leftX, yPos);
+            yPos += 8;
+        });
+        yPos = startY;
+        camposDireita.forEach(texto => {
+            doc.text(texto, rightX, yPos);
+            yPos += 8;
+        });
+
+        yPos = startY + (camposEsquerda.length * 8) + 8;
+        doc.setFont("Helvetica", "bold");
+        doc.text("Descrição das Atividades:", marginLeft, yPos);
+        doc.setFont("Helvetica", "normal");
+        yPos += 7;
+       
+        const descricao = dados.descricao || 'Nenhuma descrição informada.';
+        const linhas = descricao.split('\n');
+        linhas.forEach(linha => {
+            if (yPos > 270) { doc.addPage(); yPos = 15; }
+            const subLinhas = doc.splitTextToSize(linha, pageWidth - marginLeft * 2);
+            doc.text(subLinhas, marginLeft, yPos);
+            yPos += subLinhas.length * 6;
+        });
+
+        yPos += 10;
+
+        if (selectedFiles.length > 0) {
+            if (yPos > 240) { doc.addPage(); yPos = 20; }
+            doc.setFont("Helvetica", "bold");
+            doc.text(`Registro Fotográfico (${selectedFiles.length}):`, marginLeft, yPos);
+            doc.setFont("Helvetica", "normal");
+            yPos += 8;
+           
+            const imgWidth = 85, imgHeight = 60, gapX = 10, gapY = 8;
+            let col = 0, rowY = yPos;
+
+            for (let i = 0; i < selectedFiles.length; i++) {
+                if (col === 0 && i > 0) rowY += imgHeight + gapY;
+                if (rowY + imgHeight > 280) {
+                    doc.addPage();
+                    rowY = 20;
+                }
+                try {
+                    const imgData = await lerArquivoComoDataURL(selectedFiles[i]);
+                    const posX = marginLeft + col * (imgWidth + gapX);
+                    doc.addImage(imgData, 'JPEG', posX, rowY, imgWidth, imgHeight);
+                    col++;
+                    if (col >= 2) col = 0;
+                } catch (e) {
+                    console.error("Erro ao processar imagem para o PDF", e);
+                }
+            }
+        }
+
+        doc.save(`Relatorio_Manutencao_${dados.cliente.replace(/\s+/g, '_')}.pdf`);
+    }
+
+    function limparTudo() {
+        if (confirm("Deseja realmente limpar todos os campos e imagens do formulário?")) {
+            document.getElementById('maintenance-form').reset();
+            selectedFiles = [];
+            atualizarPreviews();
+            relatorioPreview.style.display = 'none';
+            relatorioPreview.innerHTML = '';
+        }
+    }
+</script>
+</body>
+</html>
